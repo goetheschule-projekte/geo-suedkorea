@@ -1,9 +1,6 @@
 /**
- * ===================================================================
- * SÜDKOREAS AUFSTIEG ZUR WIRTSCHAFTSMACHT
- * GEOGRAPHISCHES ABITUR-DOSSIER & DIGITALES HANDOUT
- * ===================================================================
- * Goetheschule Wetzlar • Geographie Q3
+ * SÜDKOREA – GEOGRAPHISCHE RAUMANALYSE
+ * Goetheschule Wetzlar · Geographie Q3
  */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -35,112 +32,84 @@ function checkProtocolHint() {
 }
 
 /* -------------------------------------------------------------------
-   1. HELL- / DUNKELMODUS
+   1. HELL-/DUNKELMODUS
    ------------------------------------------------------------------- */
 function initThemeToggle() {
-  const toggleBtn = document.getElementById("toggleThemeBtn");
-  if (!toggleBtn) return;
+  const btn = document.getElementById("toggleThemeBtn");
+  if (!btn) return;
 
   function updateBtn(theme) {
-    if (theme === "dark") {
-      toggleBtn.textContent = "Hellmodus";
-      toggleBtn.title = "Zu hellem Design wechseln";
-    } else {
-      toggleBtn.textContent = "Dunkelmodus";
-      toggleBtn.title = "Zu dunklem Design wechseln";
-    }
+    btn.textContent = theme === "dark" ? "Hellmodus" : "Dunkelmodus";
+    btn.title = theme === "dark" ? "Zu hellem Design wechseln" : "Zu dunklem Design wechseln";
   }
 
-  const currentTheme = document.documentElement.getAttribute("data-theme") || "light";
-  updateBtn(currentTheme);
+  updateBtn(document.documentElement.getAttribute("data-theme") || "light");
 
-  toggleBtn.addEventListener("click", () => {
+  btn.addEventListener("click", () => {
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    const nextTheme = isDark ? "light" : "dark";
+    const next = isDark ? "light" : "dark";
 
-    if (nextTheme === "dark") {
+    if (next === "dark") {
       document.documentElement.setAttribute("data-theme", "dark");
     } else {
       document.documentElement.removeAttribute("data-theme");
     }
 
-    try {
-      localStorage.setItem("korea_geo_theme", nextTheme);
-    } catch (e) {}
-
-    updateBtn(nextTheme);
-    showToast(nextTheme === "dark" ? "Dunkelmodus aktiviert" : "Hellmodus aktiviert");
+    try { localStorage.setItem("korea_geo_theme", next); } catch (e) {}
+    updateBtn(next);
+    showToast(next === "dark" ? "Dunkelmodus aktiviert" : "Hellmodus aktiviert");
   });
 }
 
 /* -------------------------------------------------------------------
-   2. TAB-NAVIGATION (SMOOTH SCROLL & AUTO-HIGHLIGHT)
+   2. TAB-NAVIGATION
    ------------------------------------------------------------------- */
 function initTopTabs() {
   const tabButtons = document.querySelectorAll(".tab-item");
-  const sections = document.querySelectorAll(".tab-target");
+  const sections   = document.querySelectorAll(".tab-target");
   if (!tabButtons.length) return;
 
-  function setActiveTab(tabId) {
+  function setActive(tabId) {
     tabButtons.forEach(btn => {
-      const isActive = btn.dataset.tab === tabId;
-      btn.classList.toggle("active", isActive);
-      if (isActive) {
-        const navContainer = document.getElementById("mainTabsBar");
-        if (navContainer && navContainer.scrollWidth > navContainer.clientWidth) {
-          const targetLeft = btn.offsetLeft - (navContainer.clientWidth / 2) + (btn.offsetWidth / 2);
-          navContainer.scrollTo({ left: targetLeft, behavior: "smooth" });
-        }
-      }
+      const active = btn.dataset.tab === tabId;
+      btn.classList.toggle("active", active);
     });
   }
 
   tabButtons.forEach(btn => {
     btn.addEventListener("click", () => {
-      const tabId = btn.dataset.tab;
-      setActiveTab(tabId);
-
-      if (tabId === "all") {
+      const id = btn.dataset.tab;
+      setActive(id);
+      if (id === "all") {
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
-        const targetSection = document.getElementById(tabId);
-        if (targetSection) {
-          targetSection.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+        const target = document.getElementById(id);
+        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     });
   });
 
-  // Automatisches Highlighten des aktiven Tabs beim Scrollen
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver(
-      (entries) => {
+      entries => {
         entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            const sectionId = entry.target.id;
-            setActiveTab(sectionId);
-          }
+          if (entry.isIntersecting) setActive(entry.target.id);
         });
       },
-      {
-        rootMargin: "-20% 0px -70% 0px",
-        threshold: 0
-      }
+      { rootMargin: "-20% 0px -70% 0px", threshold: 0 }
     );
-
     sections.forEach(sec => observer.observe(sec));
   }
 }
 
 /* -------------------------------------------------------------------
-   3. KENNZAHLEN IM HERO
+   3. HERO KENNZAHLEN
    ------------------------------------------------------------------- */
 function initHeroQuickStats() {
   const container = document.getElementById("heroQuickStats");
-  if (!container || !window.KOREA_DATA || !window.KOREA_DATA.generalInfo) return;
+  if (!container || !window.KOREA_DATA?.generalInfo) return;
 
-  const items = window.KOREA_DATA.generalInfo.meta;
-  container.innerHTML = items.map(item => `
+  container.innerHTML = window.KOREA_DATA.generalInfo.meta.map(item => `
     <div class="hero-stat-card">
       <div class="hero-stat-label">${escapeHtml(item.label)}</div>
       <div class="hero-stat-value">${escapeHtml(item.value)}</div>
@@ -153,14 +122,17 @@ function initHeroQuickStats() {
    4. ABSTRACT
    ------------------------------------------------------------------- */
 function initAbstract() {
-  const bodyEl = document.getElementById("abstractContent");
+  const bodyEl    = document.getElementById("abstractContent");
   const takeawayEl = document.getElementById("abstractTakeaway");
-  if (!bodyEl || !window.KOREA_DATA || !window.KOREA_DATA.abstract) return;
+  if (!bodyEl || !window.KOREA_DATA?.abstract) return;
 
   const data = window.KOREA_DATA.abstract;
 
   bodyEl.innerHTML = data.paragraphs.map(p => {
-    const paras = p.text.split(/\n\n+/).map(para => `<p class="abstract-paragraph-text">${escapeHtml(para)}</p>`).join("");
+    const paras = p.text
+      .split(/\n\n+/)
+      .map(para => `<p class="abstract-paragraph-text">${escapeHtml(para)}</p>`)
+      .join("");
     return `
       <div class="abstract-paragraph-box">
         <h3 class="abstract-paragraph-title">${escapeHtml(p.heading)}</h3>
@@ -179,7 +151,7 @@ function initAbstract() {
    ------------------------------------------------------------------- */
 function initTimeline() {
   const container = document.getElementById("timelineContainer");
-  if (!container || !window.KOREA_DATA || !window.KOREA_DATA.timelinePhases) return;
+  if (!container || !window.KOREA_DATA?.timelinePhases) return;
 
   container.innerHTML = window.KOREA_DATA.timelinePhases.map(ph => `
     <div class="timeline-card">
@@ -197,7 +169,7 @@ function initTimeline() {
           <span>${escapeHtml(ph.industrialPolicy)}</span>
         </div>
         <div class="timeline-meta-item">
-          <strong>Bildung & Qualifikation:</strong>
+          <strong>Bildung &amp; Qualifikation:</strong>
           <span>${escapeHtml(ph.educationPolicy)}</span>
         </div>
         <div class="timeline-meta-item">
@@ -213,19 +185,18 @@ function initTimeline() {
 }
 
 /* -------------------------------------------------------------------
-   6. RAUM- UND PROBLEMANALYSE
+   6. RAUMANALYSE
    ------------------------------------------------------------------- */
 function initSpatialAnalysis() {
   const container = document.getElementById("spatialGrid");
-  if (!container || !window.KOREA_DATA || !window.KOREA_DATA.raumAnalyse) return;
+  if (!container || !window.KOREA_DATA?.raumAnalyse) return;
 
   const ra = window.KOREA_DATA.raumAnalyse;
-
   const cards = [
-    { key: "disparitaeten", data: ra.disparitaeten },
-    { key: "wertschöpfungsketten", data: ra.wertschöpfungsketten || ra.welthandelStruktur },
-    { key: "inselLage", data: ra.inselLage },
-    { key: "rohstoffFalle", data: ra.rohstoffFalle }
+    { data: ra.disparitaeten },
+    { data: ra.wertschöpfungsketten },
+    { data: ra.inselLage },
+    { data: ra.rohstoffFalle }
   ].filter(c => c.data);
 
   container.innerHTML = cards.map(c => `
@@ -248,21 +219,17 @@ function initSpatialAnalysis() {
 }
 
 /* -------------------------------------------------------------------
-   7. SEKTORENWANDEL (FOURASTIÉ & CLARK)
+   7. SEKTORENWANDEL
    ------------------------------------------------------------------- */
 function initSektorenwandel() {
   const container = document.getElementById("sektorenGrid");
-  if (!container || !window.KOREA_DATA || !window.KOREA_DATA.sektorenWandel) return;
+  if (!container || !window.KOREA_DATA?.sektorenWandel) return;
 
   container.innerHTML = window.KOREA_DATA.sektorenWandel.map(s => `
     <div class="sektor-item-card">
       <h4 class="sektor-item-title">${escapeHtml(s.sektor)}</h4>
-      <div class="sektor-data-row">
-        <span><strong>1960:</strong> ${escapeHtml(s.anteil1960)}</span>
-      </div>
-      <div class="sektor-data-row">
-        <span><strong>Heute:</strong> ${escapeHtml(s.anteilHeute)}</span>
-      </div>
+      <div class="sektor-data-row"><strong>1960:</strong> ${escapeHtml(s.anteil1960)}</div>
+      <div class="sektor-data-row"><strong>Heute:</strong> ${escapeHtml(s.anteilHeute)}</div>
       <p class="sektor-analysis-text">${escapeHtml(s.analyse)}</p>
     </div>
   `).join("");
@@ -272,14 +239,14 @@ function initSektorenwandel() {
    8. BLAUPAUSE FÜR DEN GLOBALEN SÜDEN?
    ------------------------------------------------------------------- */
 function initBlueprint() {
-  const proContainer = document.getElementById("blueprintProList");
-  const contraContainer = document.getElementById("blueprintContraList");
-  const caseContainer = document.getElementById("countryCaseGrid");
-  if (!proContainer || !contraContainer || !window.KOREA_DATA || !window.KOREA_DATA.blaupauseAnalyse) return;
+  const proEl   = document.getElementById("blueprintProList");
+  const contraEl = document.getElementById("blueprintContraList");
+  const caseEl  = document.getElementById("countryCaseGrid");
+  if (!proEl || !contraEl || !window.KOREA_DATA?.blaupauseAnalyse) return;
 
   const bp = window.KOREA_DATA.blaupauseAnalyse;
 
-  proContainer.innerHTML = bp.proTransfer.map(item => `
+  proEl.innerHTML = bp.proTransfer.map(item => `
     <div class="blueprint-item pro">
       <div class="blueprint-item-title">${escapeHtml(item.kriterium)}</div>
       <span class="blueprint-item-verdict">${escapeHtml(item.bewertung)}</span>
@@ -287,7 +254,7 @@ function initBlueprint() {
     </div>
   `).join("");
 
-  contraContainer.innerHTML = bp.contraTransfer.map(item => `
+  contraEl.innerHTML = bp.contraTransfer.map(item => `
     <div class="blueprint-item contra">
       <div class="blueprint-item-title">${escapeHtml(item.kriterium)}</div>
       <span class="blueprint-item-verdict">${escapeHtml(item.bewertung)}</span>
@@ -295,8 +262,8 @@ function initBlueprint() {
     </div>
   `).join("");
 
-  if (caseContainer && bp.fallvergleich) {
-    caseContainer.innerHTML = bp.fallvergleich.map(c => `
+  if (caseEl && bp.fallvergleich) {
+    caseEl.innerHTML = bp.fallvergleich.map(c => `
       <div class="case-card">
         <h4 class="case-country-name">${escapeHtml(c.land)}</h4>
         <p class="case-text">${escapeHtml(c.situation)}</p>
@@ -309,42 +276,35 @@ function initBlueprint() {
    9. LERNSTATIONEN
    ------------------------------------------------------------------- */
 function initStations() {
-  const tabsContainer = document.getElementById("stationNavTabs");
-  const displayContainer = document.getElementById("stationsContainer");
-  if (!tabsContainer || !displayContainer || !window.KOREA_DATA || !window.KOREA_DATA.stations) return;
+  const tabsEl    = document.getElementById("stationNavTabs");
+  const displayEl = document.getElementById("stationsContainer");
+  if (!tabsEl || !displayEl || !window.KOREA_DATA?.stations) return;
 
   const stations = window.KOREA_DATA.stations;
-  let activeStationId = stations[0].id;
+  let activeId   = stations[0].id;
 
   function renderNav() {
-    tabsContainer.innerHTML = stations.map(st => `
-      <button class="station-pill-btn ${st.id === activeStationId ? 'active' : ''}" data-station-id="${st.id}">
+    tabsEl.innerHTML = stations.map(st => `
+      <button class="station-pill-btn ${st.id === activeId ? "active" : ""}" data-station-id="${st.id}">
         ${escapeHtml(st.number)}
       </button>
     `).join("");
 
-    tabsContainer.querySelectorAll(".station-pill-btn").forEach(btn => {
+    tabsEl.querySelectorAll(".station-pill-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        activeStationId = btn.dataset.stationId;
+        activeId = btn.dataset.stationId;
         renderNav();
-        renderActiveStation();
-        if (tabsContainer && tabsContainer.scrollWidth > tabsContainer.clientWidth) {
-          const activeBtn = tabsContainer.querySelector(`.station-pill-btn[data-station-id="${activeStationId}"]`);
-          if (activeBtn) {
-            const targetLeft = activeBtn.offsetLeft - (tabsContainer.clientWidth / 2) + (activeBtn.offsetWidth / 2);
-            tabsContainer.scrollTo({ left: targetLeft, behavior: "smooth" });
-          }
-        }
+        renderStation();
       });
     });
   }
 
-  function renderActiveStation() {
-    const st = stations.find(s => s.id === activeStationId) || stations[0];
-    const savedResponses = getSavedStationResponses();
-    const currentResponse = savedResponses[st.id] || "";
+  function renderStation() {
+    const st = stations.find(s => s.id === activeId) || stations[0];
+    const saved = getSavedResponses();
+    const current = saved[st.id] || "";
 
-    displayContainer.innerHTML = `
+    displayEl.innerHTML = `
       <div class="station-display-card">
         <div class="station-top-meta">
           <span class="station-num-badge">${escapeHtml(st.number)}</span>
@@ -354,16 +314,16 @@ function initStations() {
 
         <div class="station-media-layout">
           <div class="video-frame-wrap">
-            <iframe 
-              src="https://www.youtube.com/embed/${st.youtubeId}" 
-              title="${escapeHtml(st.videoTitle)}" 
+            <iframe
+              src="https://www.youtube.com/embed/${st.youtubeId}"
+              title="${escapeHtml(st.videoTitle)}"
               referrerpolicy="strict-origin-when-cross-origin"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowfullscreen>
             </iframe>
             <div class="video-fallback-bar">
               <a href="https://www.youtube.com/watch?v=${st.youtubeId}" target="_blank" rel="noopener noreferrer" class="video-fallback-link">
-                Video direkt auf YouTube öffnen ↗
+                Video auf YouTube öffnen ↗
               </a>
             </div>
           </div>
@@ -385,23 +345,19 @@ function initStations() {
         <div class="interactive-task-card">
           <h4 class="task-heading">${escapeHtml(st.interactiveTask.heading)}</h4>
           <p class="task-question">${escapeHtml(st.interactiveTask.question)}</p>
-          <textarea 
-            class="task-textarea" 
-            id="stationTextarea_${st.id}" 
-            placeholder="Erarbeitet eure fachliche Antwort im Team und formuliert sie hier... (Speichert automatisch)"
-          >${escapeHtml(currentResponse)}</textarea>
-          
+          <textarea
+            class="task-textarea"
+            id="stationTextarea_${st.id}"
+            placeholder="Erarbeitet eure fachliche Antwort im Team... (wird automatisch gespeichert)"
+          >${escapeHtml(current)}</textarea>
+
           <div class="task-action-row">
             <span class="task-save-status" id="saveStatus_${st.id}">
-              ${currentResponse ? "Gespeichert" : "Eingabe wird automatisch gesichert"}
+              ${current ? "Gespeichert" : "Eingabe wird automatisch gesichert"}
             </span>
-            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-              <button class="clear-station-btn" id="clearStation_${st.id}" type="button" title="Eingabe für diese Station leeren">
-                Eingabe löschen
-              </button>
-              <button class="solution-toggle-btn" id="toggleSolution_${st.id}">
-                Musterlösung anzeigen
-              </button>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+              <button class="clear-station-btn" id="clearStation_${st.id}" type="button">Eingabe löschen</button>
+              <button class="solution-toggle-btn" id="toggleSolution_${st.id}">Musterlösung anzeigen</button>
             </div>
           </div>
 
@@ -413,75 +369,72 @@ function initStations() {
       </div>
     `;
 
-    // Event Listener für Textarea Auto-Save
-    const textarea = document.getElementById(`stationTextarea_${st.id}`);
-    const statusEl = document.getElementById(`saveStatus_${st.id}`);
-    const clearBtn = document.getElementById(`clearStation_${st.id}`);
-    const solutionBtn = document.getElementById(`toggleSolution_${st.id}`);
-    const solutionBox = document.getElementById(`solutionBox_${st.id}`);
+    const textarea   = document.getElementById(`stationTextarea_${st.id}`);
+    const statusEl   = document.getElementById(`saveStatus_${st.id}`);
+    const clearBtn   = document.getElementById(`clearStation_${st.id}`);
+    const solBtn     = document.getElementById(`toggleSolution_${st.id}`);
+    const solBox     = document.getElementById(`solutionBox_${st.id}`);
 
     if (textarea) {
       textarea.addEventListener("input", () => {
-        saveStationResponse(st.id, textarea.value);
+        saveResponse(st.id, textarea.value);
         if (statusEl) statusEl.textContent = "Gespeichert";
       });
     }
 
     if (clearBtn && textarea) {
       clearBtn.addEventListener("click", () => {
-        if (confirm("Möchtest du die Eingabe für diese Station wirklich leeren?")) {
+        if (confirm("Eingabe für diese Station wirklich löschen?")) {
           textarea.value = "";
-          saveStationResponse(st.id, "");
+          saveResponse(st.id, "");
           if (statusEl) statusEl.textContent = "Gelöscht";
         }
       });
     }
 
-    if (solutionBtn && solutionBox) {
-      solutionBtn.addEventListener("click", () => {
-        const isHidden = solutionBox.style.display === "none" || !solutionBox.style.display;
-        solutionBox.style.display = isHidden ? "block" : "none";
-        solutionBtn.textContent = isHidden ? "Musterlösung verbergen" : "Musterlösung anzeigen";
+    if (solBtn && solBox) {
+      solBtn.addEventListener("click", () => {
+        const hidden = solBox.style.display === "none" || !solBox.style.display;
+        solBox.style.display = hidden ? "block" : "none";
+        solBtn.textContent = hidden ? "Musterlösung verbergen" : "Musterlösung anzeigen";
       });
     }
   }
 
   renderNav();
-  renderActiveStation();
+  renderStation();
 }
 
-function getSavedStationResponses() {
+function getSavedResponses() {
   try {
     const raw = localStorage.getItem("gow_korea_station_responses");
     return raw ? JSON.parse(raw) : {};
-  } catch (e) {
-    return {};
-  }
+  } catch (e) { return {}; }
 }
 
-function saveStationResponse(stationId, text) {
+function saveResponse(stationId, text) {
   try {
-    const responses = getSavedStationResponses();
-    responses[stationId] = text;
-    localStorage.setItem("gow_korea_station_responses", JSON.stringify(responses));
+    const all = getSavedResponses();
+    all[stationId] = text;
+    localStorage.setItem("gow_korea_station_responses", JSON.stringify(all));
   } catch (e) {}
 }
 
 /* -------------------------------------------------------------------
-   9b. DOKUMENTATIONEN & ERKLÄRVIDEOS (VIDEO-MEDIATHEK)
+   10. VIDEO-MEDIATHEK
    ------------------------------------------------------------------- */
 function initVideos() {
   const container = document.getElementById("videoGrid");
-  if (!container || !window.KOREA_DATA || !window.KOREA_DATA.videoLibrary) return;
+  if (!container || !window.KOREA_DATA?.videoLibrary) return;
 
   container.innerHTML = window.KOREA_DATA.videoLibrary.map(v => `
     <div class="video-card roundb">
       <div class="video-embed-wrap">
-        <iframe 
-          src="https://www.youtube.com/embed/${v.youtubeId}" 
-          title="${escapeHtml(v.title)}" 
+        <iframe
+          src="https://www.youtube.com/embed/${v.youtubeId}"
+          title="${escapeHtml(v.title)}"
           referrerpolicy="strict-origin-when-cross-origin"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowfullscreen>
         </iframe>
       </div>
@@ -492,12 +445,10 @@ function initVideos() {
         </div>
         <h4 class="video-title">${escapeHtml(v.title)}</h4>
         <p class="video-summary">${escapeHtml(v.summary)}</p>
-        <div class="video-relevance-box">
-          <strong>Abiturrelevanz:</strong> ${escapeHtml(v.examRelevance)}
-        </div>
+        <div class="video-relevance-box"><strong>Thematischer Bezug:</strong> ${escapeHtml(v.examRelevance)}</div>
         <div class="video-action-row">
           <a href="https://www.youtube.com/watch?v=${v.youtubeId}" target="_blank" rel="noopener noreferrer" class="btn-video-external">
-            Video direkt auf YouTube öffnen ↗
+            Video auf YouTube öffnen ↗
           </a>
         </div>
       </div>
@@ -506,11 +457,11 @@ function initVideos() {
 }
 
 /* -------------------------------------------------------------------
-   10. BASISKONZEPTE (KCGO)
+   11. BASISKONZEPTE (KCGO)
    ------------------------------------------------------------------- */
 function initBasiskonzepte() {
   const container = document.getElementById("basiskonzepteGrid");
-  if (!container || !window.KOREA_DATA || !window.KOREA_DATA.basisKonzepte) return;
+  if (!container || !window.KOREA_DATA?.basisKonzepte) return;
 
   container.innerHTML = window.KOREA_DATA.basisKonzepte.map(bk => `
     <div class="basiskonzept-card">
@@ -523,19 +474,18 @@ function initBasiskonzepte() {
 }
 
 /* -------------------------------------------------------------------
-   11. SWOT-ANALYSE
+   12. SWOT-ANALYSE
    ------------------------------------------------------------------- */
 function initSwot() {
   const container = document.getElementById("swotContainer");
-  if (!container || !window.KOREA_DATA || !window.KOREA_DATA.swot) return;
+  if (!container || !window.KOREA_DATA?.swot) return;
 
   const sw = window.KOREA_DATA.swot;
-
   const cols = [
-    { key: "strengths", title: "Stärken (Strengths)", items: sw.strengths },
-    { key: "weaknesses", title: "Schwächen (Weaknesses)", items: sw.weaknesses },
-    { key: "opportunities", title: "Chancen (Opportunities)", items: sw.opportunities },
-    { key: "threats", title: "Risiken (Threats)", items: sw.threats }
+    { key: "strengths",    title: "Stärken (Strengths)",      items: sw.strengths },
+    { key: "weaknesses",   title: "Schwächen (Weaknesses)",   items: sw.weaknesses },
+    { key: "opportunities",title: "Chancen (Opportunities)",  items: sw.opportunities },
+    { key: "threats",      title: "Risiken (Threats)",        items: sw.threats }
   ];
 
   container.innerHTML = cols.map(c => `
@@ -549,107 +499,91 @@ function initSwot() {
 }
 
 /* -------------------------------------------------------------------
-   12. FLASHCARDS (FACHBEGRIFFE)
+   13. LERNKARTEN (FACHBEGRIFFE)
    ------------------------------------------------------------------- */
 function initFlashcards() {
   const container = document.getElementById("flashcardsGrid");
-  if (!container || !window.KOREA_DATA || !window.KOREA_DATA.flashcards) return;
+  if (!container || !window.KOREA_DATA?.flashcards) return;
 
   container.innerHTML = window.KOREA_DATA.flashcards.map(fc => `
     <div class="flashcard">
       <div class="flashcard-category">${escapeHtml(fc.category)}</div>
       <div class="flashcard-term">${escapeHtml(fc.term)}</div>
       <div class="flashcard-explanation">${escapeHtml(fc.explanation)}</div>
-      <div class="flashcard-prompt">Klicke zum Aufdecken</div>
+      <div class="flashcard-prompt">Klicken zum Aufdecken</div>
     </div>
   `).join("");
 
   container.querySelectorAll(".flashcard").forEach(card => {
-    card.addEventListener("click", () => {
-      card.classList.toggle("revealed");
-    });
+    card.addEventListener("click", () => card.classList.toggle("revealed"));
   });
 }
 
 /* -------------------------------------------------------------------
-   13. WISSENS-QUIZ
+   14. WISSENSQUIZ
    ------------------------------------------------------------------- */
 function initQuiz() {
-  const questionEl = document.getElementById("quizQuestion");
-  const optionsEl = document.getElementById("quizOptions");
-  const feedbackEl = document.getElementById("quizFeedback");
-  const nextBtn = document.getElementById("quizNextBtn");
-  const counterEl = document.getElementById("quizCounter");
-  const progressEl = document.getElementById("quizProgressBar");
-  const activeWrap = document.getElementById("quizActiveWrap");
+  const questionEl  = document.getElementById("quizQuestion");
+  const optionsEl   = document.getElementById("quizOptions");
+  const feedbackEl  = document.getElementById("quizFeedback");
+  const nextBtn     = document.getElementById("quizNextBtn");
+  const counterEl   = document.getElementById("quizCounter");
+  const progressEl  = document.getElementById("quizProgressBar");
+  const activeWrap  = document.getElementById("quizActiveWrap");
   const resultsCard = document.getElementById("quizResults");
-  const finalScoreEl = document.getElementById("finalScore");
-  const finalScoreText = document.getElementById("finalScoreFeedback");
-  const restartBtn = document.getElementById("quizRestartBtn");
+  const scoreEl     = document.getElementById("finalScore");
+  const scoreText   = document.getElementById("finalScoreFeedback");
+  const restartBtn  = document.getElementById("quizRestartBtn");
 
-  if (!questionEl || !optionsEl || !window.KOREA_DATA || !window.KOREA_DATA.quiz) return;
+  if (!questionEl || !optionsEl || !window.KOREA_DATA?.quiz) return;
 
   const questions = window.KOREA_DATA.quiz;
-  let currentIndex = 0;
-  let score = 0;
-  let hasAnswered = false;
+  let idx = 0, score = 0, answered = false;
 
   function loadQuestion() {
-    hasAnswered = false;
-    const q = questions[currentIndex];
-
-    counterEl.textContent = `Frage ${currentIndex + 1} von ${questions.length}`;
-    progressEl.style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
-
+    answered = false;
+    const q = questions[idx];
+    counterEl.textContent = `Frage ${idx + 1} von ${questions.length}`;
+    progressEl.style.width = `${((idx + 1) / questions.length) * 100}%`;
     questionEl.textContent = q.question;
     feedbackEl.className = "quiz-feedback-box";
     feedbackEl.textContent = "";
-
     nextBtn.style.display = "none";
 
-    optionsEl.innerHTML = q.options.map((opt, idx) => `
-      <button class="quiz-option-btn" data-index="${idx}">
-        ${escapeHtml(opt)}
-      </button>
+    optionsEl.innerHTML = q.options.map((opt, i) => `
+      <button class="quiz-option-btn" data-index="${i}">${escapeHtml(opt)}</button>
     `).join("");
 
     optionsEl.querySelectorAll(".quiz-option-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        if (hasAnswered) return;
-        hasAnswered = true;
+        if (answered) return;
+        answered = true;
 
-        const selectedIndex = parseInt(btn.dataset.index, 10);
-        const isCorrect = selectedIndex === q.correct;
+        const sel = parseInt(btn.dataset.index, 10);
+        const correct = sel === q.correct;
+        if (correct) score++;
 
-        if (isCorrect) score++;
-
-        optionsEl.querySelectorAll(".quiz-option-btn").forEach((b, bIdx) => {
+        optionsEl.querySelectorAll(".quiz-option-btn").forEach((b, bi) => {
           b.disabled = true;
-          if (bIdx === q.correct) b.classList.add("correct");
-          else if (bIdx === selectedIndex && !isCorrect) b.classList.add("wrong");
+          if (bi === q.correct) b.classList.add("correct");
+          else if (bi === sel && !correct) b.classList.add("wrong");
         });
 
-        feedbackEl.className = `quiz-feedback-box show ${isCorrect ? 'correct' : 'wrong'}`;
-        feedbackEl.innerHTML = `<strong>${isCorrect ? 'Richtig.' : 'Nicht zutreffend.'}</strong> ${escapeHtml(q.explanation)}`;
-
+        feedbackEl.className = `quiz-feedback-box show ${correct ? "correct" : "wrong"}`;
+        feedbackEl.innerHTML = `<strong>${correct ? "Richtig." : "Nicht zutreffend."}</strong> ${escapeHtml(q.explanation)}`;
         nextBtn.style.display = "inline-flex";
-        nextBtn.textContent = currentIndex < questions.length - 1 ? "Nächste Frage" : "Ergebnis ansehen";
+        nextBtn.textContent = idx < questions.length - 1 ? "Nächste Frage" : "Ergebnis ansehen";
       });
     });
   }
 
   nextBtn.addEventListener("click", () => {
-    if (currentIndex < questions.length - 1) {
-      currentIndex++;
-      loadQuestion();
-    } else {
-      showResults();
-    }
+    if (idx < questions.length - 1) { idx++; loadQuestion(); }
+    else { showResults(); }
   });
 
   restartBtn.addEventListener("click", () => {
-    currentIndex = 0;
-    score = 0;
+    idx = 0; score = 0;
     activeWrap.style.display = "block";
     resultsCard.style.display = "none";
     loadQuestion();
@@ -658,14 +592,13 @@ function initQuiz() {
   function showResults() {
     activeWrap.style.display = "none";
     resultsCard.style.display = "block";
-    finalScoreEl.textContent = `${score} / ${questions.length}`;
-
+    scoreEl.textContent = `${score} / ${questions.length}`;
     if (score === questions.length) {
-      finalScoreText.textContent = "Sehr gut! Du hast alle Zusammenhänge von Südkoreas Wirtschaftsgeographie und die Argumente zur Leitfrage verstanden.";
+      scoreText.textContent = "Sehr gut! Du hast alle Zusammenhänge verstanden.";
     } else if (score >= questions.length * 0.75) {
-      finalScoreText.textContent = "Gute Leistung. Die wesentlichen Faktoren des Entwicklungsstaates und die Restriktionen der Übertragbarkeit sind dir klar.";
+      scoreText.textContent = "Gute Leistung. Die wesentlichen Faktoren und Restriktionen sind dir klar.";
     } else {
-      finalScoreText.textContent = "Wiederhole bei Bedarf den Abstract und die Lernstationen, um dein Urteil zur Leitfrage weiter zu schärfen.";
+      scoreText.textContent = "Wiederhole bei Bedarf den Abstract und die Lernstationen.";
     }
   }
 
@@ -673,31 +606,31 @@ function initQuiz() {
 }
 
 /* -------------------------------------------------------------------
-   13b. FRAGENKATALOG & DRUCKANSICHT (QUIZ)
+   15. FRAGENKATALOG (DRUCKANSICHT)
    ------------------------------------------------------------------- */
 function initQuizPrintSheet() {
   const container = document.getElementById("printQuestionsList");
-  if (!container || !window.KOREA_DATA || !window.KOREA_DATA.quiz) return;
+  if (!container || !window.KOREA_DATA?.quiz) return;
 
   const questions = window.KOREA_DATA.quiz;
   const letters = ["A", "B", "C", "D"];
 
-  let html = questions.map((q, qIdx) => `
+  let html = questions.map((q, qi) => `
     <div class="print-question-item">
       <div class="print-question-title">
-        <span class="print-q-num">Frage ${qIdx + 1}:</span> ${escapeHtml(q.question)}
+        <span class="print-q-num">Frage ${qi + 1}:</span> ${escapeHtml(q.question)}
       </div>
       <div class="print-options-list">
-        ${q.options.map((opt, oIdx) => `
+        ${q.options.map((opt, oi) => `
           <div class="print-option-row">
             <span class="print-checkbox">[  ]</span>
-            <span class="print-opt-letter">${letters[oIdx]})</span>
+            <span class="print-opt-letter">${letters[oi]})</span>
             <span class="print-opt-text">${escapeHtml(opt)}</span>
           </div>
         `).join("")}
       </div>
       <div class="print-notes-space">
-        <span class="print-notes-label">Geographische Begründung / Fachnotizen:</span>
+        <span class="print-notes-label">Geographische Begründung:</span>
         <div class="print-rule-line"></div>
       </div>
     </div>
@@ -705,11 +638,11 @@ function initQuizPrintSheet() {
 
   html += `
     <div class="print-solution-key">
-      <h4 class="titlebold" style="color: var(--gw-blue); margin-bottom: 0.75rem;">Lösungsschlüssel & Begründungen (Abitur-Standard)</h4>
+      <h4 class="titlebold" style="color: var(--gw-blue); margin-bottom: 0.75rem;">Lösungsschlüssel &amp; Begründungen</h4>
       <div class="print-solutions-grid">
-        ${questions.map((q, qIdx) => `
+        ${questions.map((q, qi) => `
           <div class="print-solution-item">
-            <strong>Frage ${qIdx + 1}: Option ${letters[q.correct]}</strong>
+            <strong>Frage ${qi + 1}: Option ${letters[q.correct]}</strong>
             <p>${escapeHtml(q.explanation)}</p>
           </div>
         `).join("")}
@@ -720,39 +653,32 @@ function initQuizPrintSheet() {
   container.innerHTML = html;
 
   const toggleBtn = document.getElementById("quizToggleSheetBtn");
-  const sheet = document.getElementById("quizPrintSheet");
+  const sheet     = document.getElementById("quizPrintSheet");
   if (toggleBtn && sheet) {
     toggleBtn.addEventListener("click", () => {
-      const isVisible = sheet.classList.contains("sheet-visible");
-      if (isVisible) {
-        sheet.classList.remove("sheet-visible");
-        toggleBtn.textContent = "Fragenkatalog für Klausur einblenden";
-      } else {
-        sheet.classList.add("sheet-visible");
-        toggleBtn.textContent = "Fragenkatalog ausblenden";
-      }
+      const visible = sheet.classList.contains("sheet-visible");
+      sheet.classList.toggle("sheet-visible", !visible);
+      toggleBtn.textContent = visible ? "Fragenkatalog einblenden" : "Fragenkatalog ausblenden";
     });
   }
 }
 
 /* -------------------------------------------------------------------
-   14. MATERIALIEN & QUELLEN
+   16. QUELLEN & VERTIEFENDE FRAGEN
    ------------------------------------------------------------------- */
 function initMaterialsAndPrompts() {
-  const matContainer = document.getElementById("materialList");
-  const promptContainer = document.getElementById("promptsList");
-  if (!matContainer || !promptContainer || !window.KOREA_DATA) return;
+  const matEl    = document.getElementById("materialList");
+  const promptEl = document.getElementById("promptsList");
+  if (!matEl || !promptEl || !window.KOREA_DATA) return;
 
   if (window.KOREA_DATA.materialSammlung) {
-    matContainer.innerHTML = window.KOREA_DATA.materialSammlung.map(m => `
+    matEl.innerHTML = window.KOREA_DATA.materialSammlung.map(m => `
       <div class="material-entry-card">
         <div class="material-category">${escapeHtml(m.kategorie)}</div>
         <h4 class="material-title">${escapeHtml(m.titel)}</h4>
         <div class="material-meta-row"><strong>Autor / Herausgeber:</strong> ${escapeHtml(m.autor)}</div>
-        ${m.datengehalt ? `<div class="material-data-box"><strong>Konkrete Primärdaten:</strong> ${escapeHtml(m.datengehalt)}</div>` : ""}
-        ${m.analysebeitrag ? `<p class="material-desc"><strong>Beitrag zur Raumanalyse & Leitfrage:</strong> ${escapeHtml(m.analysebeitrag)}</p>` : ""}
-        ${m.relevanz ? `<p class="material-desc"><strong>Fachliche Relevanz:</strong> ${escapeHtml(m.relevanz)}</p>` : ""}
-        ${m.erkenntnis ? `<p class="material-desc"><strong>Erkenntniswert:</strong> ${escapeHtml(m.erkenntnis)}</p>` : ""}
+        ${m.datengehalt ? `<div class="material-data-box"><strong>Daten:</strong> ${escapeHtml(m.datengehalt)}</div>` : ""}
+        ${m.analysebeitrag ? `<p class="material-desc"><strong>Beitrag zur Analyse:</strong> ${escapeHtml(m.analysebeitrag)}</p>` : ""}
         <a href="${m.link}" target="_blank" rel="noopener noreferrer" class="material-link-btn">
           Quelle öffnen ↗
         </a>
@@ -760,35 +686,48 @@ function initMaterialsAndPrompts() {
     `).join("");
   }
 
-  if (window.KOREA_DATA.kiPrompts) {
-    promptContainer.innerHTML = window.KOREA_DATA.kiPrompts.map(p => `
-      <div class="prompt-entry-card">
-        <div class="prompt-target">${escapeHtml(p.ziel)}</div>
-        <div class="prompt-code-box">${escapeHtml(p.prompt)}</div>
-        <button class="copy-prompt-btn" onclick="navigator.clipboard.writeText(\`${p.prompt.replace(/`/g, '\\`')}\`); showToast('Fragestellung in die Zwischenablage kopiert');">
-          Suchanfrage kopieren
-        </button>
-      </div>
-    `).join("");
+  // Vertiefende Fragestellungen (vorher kiPrompts)
+  const fragen = window.KOREA_DATA.vertiefungsfragen || window.KOREA_DATA.kiPrompts;
+  if (fragen) {
+    promptEl.innerHTML = fragen.map(p => {
+      const textKey = p.frage || p.prompt || "";
+      return `
+        <div class="prompt-entry-card">
+          <div class="prompt-target">${escapeHtml(p.ziel)}</div>
+          <div class="prompt-code-box">${escapeHtml(textKey)}</div>
+          <button class="copy-prompt-btn" onclick="copyToClipboard(${JSON.stringify(textKey)})">
+            Frage kopieren
+          </button>
+        </div>
+      `;
+    }).join("");
   }
 }
 
+function copyToClipboard(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    showToast("Fragestellung kopiert");
+  }).catch(() => {
+    showToast("Kopieren nicht unterstützt");
+  });
+}
+
 /* -------------------------------------------------------------------
-   15. EXPORT
+   17. EXPORT (ANTWORTEN ALS TXT)
    ------------------------------------------------------------------- */
 function initGroupWorksheetExport() {
-  const exportBtn = document.getElementById("exportTextBtn");
-  if (!exportBtn) return;
+  const btn = document.getElementById("exportTextBtn");
+  if (!btn) return;
 
-  exportBtn.addEventListener("click", () => {
-    const saved = getSavedStationResponses();
+  btn.addEventListener("click", () => {
+    const saved = getSavedResponses();
     let text = "======================================================\n";
     text += "SÜDKOREA ALS WIRTSCHAFTSMACHT & BLAUPAUSE\n";
-    text += "ERGEBNISSE DER GRUPPENARBEIT • GOETHESCHULE WETZLAR\n";
-    text += `Datum: ${new Date().toLocaleDateString('de-DE')} | Fach: Geographie Q3\n`;
+    text += "ERGEBNISSE DER GRUPPENARBEIT · GOETHESCHULE WETZLAR\n";
+    text += `Datum: ${new Date().toLocaleDateString("de-DE")} · Fach: Geographie Q3\n`;
     text += "======================================================\n\n";
 
-    if (window.KOREA_DATA && window.KOREA_DATA.stations) {
+    if (window.KOREA_DATA?.stations) {
       window.KOREA_DATA.stations.forEach(st => {
         text += `------------------------------------------------------\n`;
         text += `${st.number}: ${st.title}\n`;
@@ -798,13 +737,14 @@ function initGroupWorksheetExport() {
     }
 
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "Goetheschule_Suedkorea_Gruppenarbeit_Antworten.txt";
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement("a");
+    a.href     = url;
+    a.download = "Goetheschule_Suedkorea_Gruppenarbeit.txt";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
+    URL.revokeObjectURL(url);
     showToast("Antworten als Textdatei heruntergeladen");
   });
 }
@@ -832,7 +772,5 @@ function showToast(message) {
   }
   toast.textContent = message;
   toast.classList.add("show");
-  setTimeout(() => {
-    toast.classList.remove("show");
-  }, 3000);
+  setTimeout(() => toast.classList.remove("show"), 3000);
 }
